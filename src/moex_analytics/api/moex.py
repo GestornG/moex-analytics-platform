@@ -12,6 +12,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from moex_analytics.settings import RUSSIAN_TRUSTED_CA
+
 logger = logging.getLogger(__name__)
 
 retry = Retry(
@@ -40,7 +42,9 @@ def get_json(
             params,
         )
         # response = requests.get(url=url, timeout=timeout, params=params)
-        response = session.get(url=url, timeout=timeout, params=params)
+        response = session.get(
+            url=url, timeout=timeout, params=params, verify=str(RUSSIAN_TRUSTED_CA)
+        )
 
         response.raise_for_status()
         return response.json()

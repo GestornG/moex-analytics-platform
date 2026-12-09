@@ -12,7 +12,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from moex_analytics.settings import T_INVEST_CERT_PATH, T_INVEST_TOKEN
+from moex_analytics.settings import RUSSIAN_TRUSTED_CA, T_INVEST_TOKEN
 
 BASE_SANDBOX_URL = "https://sandbox-invest-public-api.tbank.ru:443/rest"
 
@@ -50,7 +50,7 @@ def post_json(
         response = session.post(
             url=url,
             json=payload,
-            verify=str(T_INVEST_CERT_PATH),
+            verify=str(RUSSIAN_TRUSTED_CA),
             timeout=timeout,
         )
 

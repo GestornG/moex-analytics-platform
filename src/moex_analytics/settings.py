@@ -38,4 +38,4 @@ POSTGRES_PASSWORD = os.environ["POSTGRES_PASSWORD"]
 
 # T-Invest
 T_INVEST_TOKEN = os.getenv("T_INVEST_TOKEN")
-T_INVEST_CERT_PATH = PROJECT_ROOT / "certs" / "russian-trusted-ca.pem"
+RUSSIAN_TRUSTED_CA = PROJECT_ROOT / "certs" / "russian-trusted-ca.pem"
