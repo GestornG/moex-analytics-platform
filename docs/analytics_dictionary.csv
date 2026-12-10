@@ -3,3 +3,12 @@ v_split_factors,dwh.split,security_id,bigint,security_id,bigint,-,NO,keep,copy,�
 v_split_factors,dwh.split,trade_date,date,date_from,date,-,YES,calculate,LAG(trade_date) OVER (PARTITION BY security_id ORDER BY trade_date),Начало периода включительно; NULL для первого периода
 v_split_factors,dwh.split,trade_date,date,date_to,date,-,NO,rename,trade_date,Конец периода исключительно; дата корпоративного события
 v_split_factors,dwh.split,"ratio_before, ratio_after",numeric,split_factor,numeric,-,NO,calculate,Произведение ratio_before / ratio_after для текущего и всех последующих событий акции,Накопленный коэффициент корректировки исторических цен
+v_asset_daily,"dwh.security, dwh.index","security_id, index_id",bigint,asset_key,text,-,NO,calculate,"'stock:' || security_id::text / 'index:' || index_id::text",Уникальный идентификатор инструмента
+v_asset_daily,"dwh.security, dwh.index","security_id, index_id",bigint,asset_id,bigint,-,NO,rename,security_id или index_id,Идентификатор инструмента в соответствующем справочнике DWH
+v_asset_daily,"dwh.security, dwh.index","secid, index_code",text,ticker,text,-,NO,rename,secid или index_code,Тикер инструмента
+v_asset_daily,-,-,-,asset_type,text,-,NO,add,"'stock'::text или 'index'::text",Тип инструмента
+v_asset_daily,"dwh.security_daily, dwh.index_daily",trade_date,date,trade_date,date,-,NO,keep,copy,Дата торговой сессии
+v_asset_daily,"dwh.security_daily, dwh.index_daily, analytics.v_split_factors","close, split_factor",numeric,close,numeric,-,YES,calculate,"Для акций: close * COALESCE(split_factor, 1); для индексов: close",Цена или значение закрытия
+v_asset_daily,"dwh.security_daily, dwh.index_daily, analytics.v_split_factors","open, split_factor",numeric,open,numeric,-,YES,calculate,"Для акций: open * COALESCE(split_factor, 1); для индексов: open",Цена или значение открытия
+v_asset_daily,"dwh.security_daily, dwh.index_daily, analytics.v_split_factors","high, split_factor",numeric,high,numeric,-,YES,calculate,"Для акций: high * COALESCE(split_factor, 1); для индексов: high",Максимальная цена или значение за торговый день
+v_asset_daily,"dwh.security_daily, dwh.index_daily, analytics.v_split_factors","low, split_factor",numeric,low,numeric,-,YES,calculate,"Для акций: low * COALESCE(split_factor, 1); для индексов: low",Минимальная цена или значение за торговый день
