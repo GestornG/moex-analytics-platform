@@ -1,4 +1,5 @@
 
+--Обьединенный Датасет по акциям  и инлексам - v_asset_dailty
 SELECT
     'stock:' || s.security_id::text as asset_key,
     s.security_id as asset_id,
@@ -36,4 +37,56 @@ FROM dwh.index as i
 JOIN dwh.index_daily as d
     using (index_id)
 
-limit 10
+
+-- Датасет для выбора всех инструментов или отображать только акции входящие в индекс.
+
+SELECT
+    i.index_code AS benchmark,
+    a.ticker,
+    FALSE AS restrict
+FROM dwh.index AS i
+CROSS JOIN (
+    SELECT secid AS ticker
+    FROM dwh.security
+
+    UNION
+
+    SELECT index_code AS ticker
+    FROM dwh.index
+) AS a
+
+UNION ALL
+
+SELECT DISTINCT
+    i.index_code AS benchmark,
+    s.secid AS ticker,
+    TRUE AS restrict
+FROM dwh.index AS i
+JOIN dwh.index_composition AS c
+    ON i.index_id = c.index_id
+JOIN dwh.security AS s
+    ON s.security_id = c.security_id
+
+
+-- Нормированный график для сравнения инструментов, QL чарт
+SELECT
+    asset_key,
+    ticker,
+    asset_type,
+    trade_date,
+    close,
+    (
+        close / FIRST_VALUE(close) OVER(
+            PARTITION BY asset_key
+            ORDER BY trade_date
+        ) -1
+
+    ) * 100 AS cumulative_return
+FROM analytics.v_asset_daily
+WHERE (
+    ticker IN {{instruments}}
+    OR ticker = {{benchmark}}
+)
+AND trade_date BETWEEN {{period_from}} AND {{period_to}}
+AND close > 0
+ORDER BY trade_date;
