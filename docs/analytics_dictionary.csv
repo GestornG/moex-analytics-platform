@@ -12,3 +12,15 @@ v_asset_daily,"dwh.security_daily, dwh.index_daily, analytics.v_split_factors","
 v_asset_daily,"dwh.security_daily, dwh.index_daily, analytics.v_split_factors","open, split_factor",numeric,open,numeric,-,YES,calculate,"Для акций: open * COALESCE(split_factor, 1); для индексов: open",Цена или значение открытия
 v_asset_daily,"dwh.security_daily, dwh.index_daily, analytics.v_split_factors","high, split_factor",numeric,high,numeric,-,YES,calculate,"Для акций: high * COALESCE(split_factor, 1); для индексов: high",Максимальная цена или значение за торговый день
 v_asset_daily,"dwh.security_daily, dwh.index_daily, analytics.v_split_factors","low, split_factor",numeric,low,numeric,-,YES,calculate,"Для акций: low * COALESCE(split_factor, 1); для индексов: low",Минимальная цена или значение за торговый день
+v_asset_intraday,dwh.candle_1m,"security_id, index_id",bigint,asset_key,text,-,NO,calculate,CASE WHEN security_id IS NOT NULL THEN 'stock:' || security_id::text ELSE 'index:' || index_id::text END,Уникальный идентификатор инструмента
+v_asset_intraday,dwh.candle_1m,security_id,bigint,asset_type,text,-,NO,calculate,CASE WHEN security_id IS NOT NULL THEN 'stock' ELSE 'index' END,Тип инструмента
+v_asset_intraday,"dwh.security, dwh.index","secid, index_code",text,ticker,text,-,YES,calculate,"COALESCE(secid, index_code)",Тикер инструмента
+v_asset_intraday,dwh.candle_1m,begin_ts,timestamp,trade_date,date,-,NO,calculate,begin_ts::date,Календарная дата начала свечи
+v_asset_intraday,dwh.candle_1m,begin_ts,timestamp,begin_ts,timestamp,-,NO,keep,copy,Начало минутной свечи
+v_asset_intraday,dwh.candle_1m,end_ts,timestamp,end_ts,timestamp,-,NO,keep,copy,Окончание минутной свечи
+v_asset_intraday,dwh.candle_1m,open,numeric,open,numeric,-,YES,keep,copy,Цена или значение открытия
+v_asset_intraday,dwh.candle_1m,"high, open, close",numeric,high,numeric,-,YES,calculate,"GREATEST(high, open, close)",Нормализованное максимальное значение
+v_asset_intraday,dwh.candle_1m,"low, open, close",numeric,low,numeric,-,YES,calculate,"LEAST(low, open, close)",Нормализованное минимальное значение
+v_asset_intraday,dwh.candle_1m,close,numeric,close,numeric,-,YES,keep,copy,Цена или значение закрытия
+v_asset_intraday,dwh.candle_1m,value,numeric,value,numeric,-,YES,keep,copy,Стоимостный показатель торгов
+v_asset_intraday,dwh.candle_1m,volume,numeric,volume,numeric,-,YES,keep,copy,Объём торгов
